@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/battle.png" width="800" alt="A battle: the player's blue tank drives between stone blocks, firing, while bots shoot back and blocks burst into pieces">
+  <img src="docs/battle.png" width="800" alt="A battle: the player\'s green tank destroys enemy tanks one after another until the Battle Over scoreboard shows five kills">
 </p>
 
 No install and no account. It is played with the keyboard, so use a computer. A wallet is only needed for the NFT part.

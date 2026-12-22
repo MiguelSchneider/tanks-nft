@@ -77,6 +77,40 @@ function segCircle(x1, y1, x2, y2, cx, cy, r) {
   return (t1 >= 0 && t1 <= 1) || (t2 >= 0 && t2 <= 1) || (t1 < 0 && t2 > 1);
 }
 
+// Tanks collide as the rectangles they are drawn as (hull plus tracks), turned with the
+// body. Separating axis test: if two overlap, push both apart along the shallowest axis.
+function footprint(t) {
+  const g = t.gene, sin = Math.sin(t.angle), cos = Math.cos(t.angle);
+  return {
+    side: [cos, sin], front: [sin, -cos],
+    hw: g.bodyW + g.trackW + (g.trackStyle === 1 ? 6 : 2),
+    hh: g.bodyH + 4,
+  };
+}
+
+function separateTanks(list) {
+  for (let a = 0; a < list.length; a++) {
+    for (let b = a + 1; b < list.length; b++) {
+      const ta = list[a], tb = list[b];
+      if (!ta.alive || !tb.alive) continue;
+      const fa = footprint(ta), fb = footprint(tb);
+      const dx = tb.x - ta.x, dy = tb.y - ta.y;
+      let depth = Infinity, nx = 0, ny = 0;
+      for (const [ax, ay] of [fa.side, fa.front, fb.side, fb.front]) {
+        const reach = f => f.hw * Math.abs(f.side[0] * ax + f.side[1] * ay) + f.hh * Math.abs(f.front[0] * ax + f.front[1] * ay);
+        const along = dx * ax + dy * ay;
+        const overlap = reach(fa) + reach(fb) - Math.abs(along);
+        if (overlap <= 0) { depth = 0; break; }
+        if (overlap < depth) { depth = overlap; const s = along < 0 ? -1 : 1; nx = ax * s; ny = ay * s; }
+      }
+      if (depth <= 0) continue;
+      const push = depth / 2;
+      ta.x -= nx * push; ta.y -= ny * push; tb.x += nx * push; tb.y += ny * push;
+      ta.vx *= 0.3; ta.vy *= 0.3; tb.vx *= 0.3; tb.vy *= 0.3;
+    }
+  }
+}
+
 export function startGame() {
   document.getElementById('lobby').style.display = 'none';
   document.getElementById('preBattle').style.display = 'none';
@@ -159,18 +193,7 @@ export function gameLoop() {
   while (i--) { if (!bullets[i].alive) bullets.splice(i, 1); }
 
   // Tank-tank collisions
-  for (let a = 0; a < tanks.length; a++) {
-    for (let b = a + 1; b < tanks.length; b++) {
-      const ta = tanks[a], tb = tanks[b];
-      if (!ta.alive || !tb.alive) continue;
-      const r = ta.radius + tb.radius, d = dist(ta, tb);
-      if (d < r && d > 0.01) {
-        const nx = (tb.x - ta.x) / d, ny = (tb.y - ta.y) / d, ov = (r - d) / 2;
-        ta.x -= nx * ov; ta.y -= ny * ov; tb.x += nx * ov; tb.y += ny * ov;
-        ta.vx *= 0.3; ta.vy *= 0.3; tb.vx *= 0.3; tb.vy *= 0.3;
-      }
-    }
-  }
+  separateTanks(tanks);
 
   updateParticles();
 
