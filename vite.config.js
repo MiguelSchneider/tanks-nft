@@ -3,6 +3,8 @@ import { resolve } from 'path'
 import { nodePolyfills } from 'vite-plugin-node-polyfills'
 
 export default defineConfig({
+  // Relative asset paths, so the build works under a subpath (GitHub Pages) or at the root
+  base: './',
   plugins: [
     nodePolyfills({
       globals: { Buffer: true, global: true, process: true },

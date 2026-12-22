@@ -2,6 +2,10 @@
 
 A browser-based 2D tank battle game with procedurally generated tanks and Solana NFT minting. Each tank is defined by a unique "gene" that determines its appearance and combat stats. Players can mint their tanks as NFTs on Solana, with images and metadata stored permanently on Arweave.
 
+**Play it online:** https://miguelschneider.github.io/tanks-nft/ ([NFT gallery](https://miguelschneider.github.io/tanks-nft/gallery.html))
+
+Every push to `main` redeploys the site to GitHub Pages.
+
 ## Features
 
 - **Procedural Tank Genes** — Every tank is generated from a gene object that controls body shape, turret style, barrel type, track design, colors, and combat stats (HP, speed, fire rate, bullet damage, etc.)
